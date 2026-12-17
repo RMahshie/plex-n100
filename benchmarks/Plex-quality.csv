@@ -1,0 +1,73 @@
+configuration,movie,scene,resolution,repeat,sample_start_seconds,frames,vmaf,hdr_vmaf,actual_sample_Mbps,matched_audio_packets,unmatched_edge_packets
+stock,Air Force One,Action,4K,1,0,288,89.7041,74.7096,20.5906,563,2
+optimized,Air Force One,Action,4K,1,0,288,88.6061,75.1975,20.2732,563,2
+optimized,Minions,Animation,4K,1,0,288,96.9225,94.9347,20.2487,563,2
+stock,Minions,Animation,4K,1,0,288,97.6413,95.828,20.6123,563,2
+stock,Alien,Film grain,4K,1,0,288,93.3334,85.0154,20.632,564,2
+optimized,Alien,Film grain,4K,1,0,288,92.6586,84.6675,20.3573,564,2
+optimized,Air Force One,Action,1440p,1,0,288,92.3423,68.1867,19.9786,563,2
+stock,Air Force One,Action,1440p,1,0,288,93.1696,68.1678,21.1084,563,2
+stock,Minions,Animation,1440p,1,0,288,95.6388,90.8404,20.3814,563,2
+optimized,Minions,Animation,1440p,1,0,288,95.16,90.1047,19.7002,563,2
+optimized,Alien,Film grain,1440p,1,0,288,94.4703,75.8768,20.3532,564,2
+stock,Alien,Film grain,1440p,1,0,288,94.8833,76.1613,20.6527,564,2
+stock,Air Force One,Action,1080p,1,0,288,93.6081,81.0594,14.798,563,2
+optimized,Air Force One,Action,1080p,1,0,288,92.8778,81.0424,13.9061,563,2
+optimized,Minions,Animation,1080p,1,0,288,94.7879,89.7382,13.656,563,2
+stock,Minions,Animation,1080p,1,0,288,95.2033,89.9684,14.113,563,2
+stock,Alien,Film grain,1080p,1,0,288,95.37,84.7925,14.4223,564,2
+optimized,Alien,Film grain,1080p,1,0,288,95.0067,84.5697,14.0392,564,2
+optimized,Air Force One,Action,720p,1,0,288,86.3714,65.954,3.5979,563,0
+stock,Air Force One,Action,720p,1,0,288,86.7327,66.0741,3.6811,563,0
+stock,Minions,Animation,720p,1,0,288,83.9373,71.3289,3.7492,563,0
+optimized,Minions,Animation,720p,1,0,288,83.6522,71.1892,3.6656,563,0
+optimized,Alien,Film grain,720p,1,0,288,86.7967,68.1967,3.6133,564,0
+stock,Alien,Film grain,720p,1,0,288,87.0247,68.2676,3.6988,564,0
+optimized,Air Force One,Action,4K,2,120,287,90.924,84.8689,20.0407,559,4
+stock,Air Force One,Action,4K,2,120,287,91.8456,85.8272,19.9701,559,4
+stock,Minions,Animation,4K,2,120,287,96.8096,95.1175,19.1855,559,4
+optimized,Minions,Animation,4K,2,120,287,96.3399,94.6632,19.9532,559,4
+optimized,Alien,Film grain,4K,2,120,287,90.444,80.5311,20.0125,559,4
+stock,Alien,Film grain,4K,2,120,287,91.4419,81.1808,20.0183,559,4
+stock,Air Force One,Action,1440p,2,120,287,93.8443,78.8116,20.0131,559,4
+optimized,Air Force One,Action,1440p,2,120,287,93.384,78.3014,20.6766,559,4
+optimized,Minions,Animation,1440p,2,120,287,95.0733,89.9781,20.1457,559,4
+stock,Minions,Animation,1440p,2,120,287,95.4367,90.5078,18.6578,559,4
+stock,Alien,Film grain,1440p,2,120,287,93.0322,76.9983,20.3284,559,4
+optimized,Alien,Film grain,1440p,2,120,287,92.3986,76.5,20.0966,559,4
+optimized,Air Force One,Action,1080p,2,120,287,93.5575,86.5278,14.0133,559,4
+stock,Air Force One,Action,1080p,2,120,287,93.9746,86.749,13.6513,559,4
+stock,Minions,Animation,1080p,2,120,287,95.9965,90.1382,13.4142,559,4
+optimized,Minions,Animation,1080p,2,120,287,95.6221,90.0121,13.8254,559,4
+optimized,Alien,Film grain,1080p,2,120,287,92.5509,84.5573,13.6773,559,4
+stock,Alien,Film grain,1080p,2,120,287,93.099,85.0995,13.7973,559,4
+stock,Air Force One,Action,720p,2,120,287,87.3921,73.0144,3.5914,561,0
+optimized,Air Force One,Action,720p,2,120,287,87.124,72.8655,3.6534,561,0
+optimized,Minions,Animation,720p,2,120,287,86.2713,73.7443,3.5479,561,0
+stock,Minions,Animation,720p,2,120,287,86.613,74.4055,3.6326,561,0
+stock,Alien,Film grain,720p,2,120,287,85.8694,70.2064,3.6774,561,0
+optimized,Alien,Film grain,720p,2,120,287,85.5111,69.7188,3.6443,561,0
+stock,Air Force One,Action,4K,3,240,287,93.7759,86.7681,19.6541,559,4
+optimized,Air Force One,Action,4K,3,240,287,93.2089,86.8467,19.8854,559,4
+optimized,Minions,Animation,4K,3,240,287,98.9516,97.5074,20.8309,559,4
+stock,Minions,Animation,4K,3,240,287,99.2547,97.9685,19.7717,559,4
+stock,Alien,Film grain,4K,3,240,287,93.8703,86.7334,20.114,560,4
+optimized,Alien,Film grain,4K,3,240,287,93.2584,86.8355,20.4879,560,4
+optimized,Air Force One,Action,1440p,3,240,287,93.1305,83.0665,19.9482,559,4
+stock,Air Force One,Action,1440p,3,240,287,93.5216,83.2724,20.0998,559,4
+stock,Minions,Animation,1440p,3,240,287,98.6496,95.0706,19.8255,559,4
+optimized,Minions,Animation,1440p,3,240,287,98.4273,94.2596,20.7784,559,4
+optimized,Alien,Film grain,1440p,3,240,287,93.8328,80.4848,19.8904,560,4
+stock,Alien,Film grain,1440p,3,240,287,94.2365,80.5348,19.9687,560,4
+stock,Air Force One,Action,1080p,3,240,287,94.2039,85.7535,13.8196,559,4
+optimized,Air Force One,Action,1080p,3,240,287,93.8395,85.5929,14.1936,559,4
+optimized,Minions,Animation,1080p,3,240,287,98.1437,94.1926,14.629,559,4
+stock,Minions,Animation,1080p,3,240,287,98.3552,94.4045,13.7584,559,4
+stock,Alien,Film grain,1080p,3,240,287,94.2768,85.2527,13.8847,560,4
+optimized,Alien,Film grain,1080p,3,240,287,93.9614,85.2563,13.9279,560,4
+optimized,Air Force One,Action,720p,3,240,287,85.4648,70.4385,3.6304,561,0
+stock,Air Force One,Action,720p,3,240,287,85.7449,70.5498,3.5811,561,0
+stock,Minions,Animation,720p,3,240,287,87.8756,74.8638,3.9144,561,0
+optimized,Minions,Animation,720p,3,240,287,87.0785,73.9208,3.7851,561,0
+optimized,Alien,Film grain,720p,3,240,287,85.5619,68.8397,3.5783,562,0
+stock,Alien,Film grain,720p,3,240,287,85.7694,68.8891,3.6324,562,0

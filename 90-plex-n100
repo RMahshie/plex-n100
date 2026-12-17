@@ -1,0 +1,156 @@
+#!/bin/bash
+target='/usr/lib/plexmediaserver/Plex Transcoder'
+original="$target.n100-original"
+
+if [[ ${0##*/} == 90-plex-n100 ]]; then
+    wrapper=$0
+    marker='original="$target.n100-original"'
+    profiles=(hevc10 hevc8)
+
+    skip() {
+        printf '[plex-n100] skipped: %s\n' "$1"
+        exit 0
+    }
+
+    native() {
+        [[ -f $1 && -x $1 && ! -L $1 && $(head -c 4 -- "$1") == $'\x7fELF' ]]
+    }
+
+    # A restart can retain the previous wrapper even if this startup's test fails.
+    if ! native "$target"; then
+        [[ -f $target && ! -L $target ]] && head -n 4 "$target" | grep -Fxq -- "$marker" ||
+            skip 'unexpected Plex Transcoder file'
+        native "$original" && mv -fT -- "$original" "$target" ||
+            skip 'could not restore Plex Transcoder; recreate the container'
+    fi
+
+    grep -qx 'DXP4800' /sys/class/dmi/id/product_name 2>/dev/null &&
+        grep -Eq '^model name[[:space:]]*:[[:space:]]*Intel\(R\) N100([[:space:]]|$)' /proc/cpuinfo &&
+        [[ -c /dev/dri/renderD128 ]] || skip 'expected a DXP4800 with an Intel N100 and /dev/dri/renderD128'
+    [[ -f $wrapper && ! -L $wrapper ]] && bash -n "$wrapper" || skip 'missing or invalid wrapper'
+
+    # LinuxServer starts custom scripts as root. Use Plex's permissions for the driver and encoder.
+    run_as=()
+    if (( EUID == 0 )); then run_as=(s6-setuidgid abc); fi
+    timeout -k 1s 8s "${run_as[@]}" /bin/bash -se -o pipefail -- "$target" "${profiles[@]}" <<'PROBE'
+encoder=$1
+shift
+driver=''
+for file in "/config/Library/Application Support/Plex Media Server/Drivers"/imd-*/dri/iHD_drv_video.so; do
+    if [[ -r $file && ( -z $driver || $file -nt $driver ) ]]; then driver=$file; fi
+done
+if [[ -n $driver ]]; then export LIBVA_DRIVERS_PATH=${driver%/*}; fi
+
+for profile in "$@"; do
+    codec=hevc_vaapi
+    pixel=nv12
+    extra=()
+    case $profile in
+        hevc10)
+            pixel=p010le
+            extra=(-bf:0 0 -bsf:0 'setts=time_base=1/90000:pts=round(PTS*TB*90000):dts=round(PTS*TB*90000)-1:duration=round(DURATION*TB*90000)') ;;
+        hevc8) ;;
+        h264) codec=h264_vaapi ;;
+        *) exit 1 ;;
+    esac
+    "$encoder" -nostdin -hide_banner -v error -xerror \
+        -init_hw_device vaapi=vaapi:/dev/dri/renderD128,driver=iHD -filter_hw_device vaapi \
+        -filter_complex "testsrc2=size=320x192:rate=24:duration=0.5,format=$pixel,hwupload[v]" \
+        -map '[v]' -codec:0 "$codec" -low_power:0 1 -async_depth:0 4 \
+        -b:0 1000k -maxrate:0 1000k -bufsize:0 2000k "${extra[@]}" \
+        -frames:v 12 -f mpegts pipe:1 </dev/null |
+        "$encoder" -nostdin -hide_banner -v error -xerror -f mpegts -i pipe:0 \
+            -map 0:v:0 -c:v copy -f framecrc pipe:1 |
+        awk -F, -v ordered="${#extra[@]}" '
+            /^ *0,/ {
+                if ($5 <= 0 || (n && ($2 <= dts || (ordered && $3 <= pts)))) exit 1
+                dts=$2; pts=$3; n++
+            }
+            END { if (n != 12) exit 1 }'
+done
+PROBE
+    case $? in
+        0) ;;
+        124|137) skip 'startup encoder test timed out' ;;
+        *) skip 'startup encoder test failed; check Plex hardware encoding and the Intel driver' ;;
+    esac
+
+    temp=$(mktemp "$target.XXXXXX") || skip 'container filesystem must be writable'
+    trap 'rm -f -- "$temp"' EXIT
+    cp -- "$wrapper" "$temp" && chmod 0755 "$temp" || skip 'could not prepare the wrapper'
+    [[ ! -L $original ]] || skip 'unexpected backup link'
+    if [[ ! $target -ef $original ]]; then
+        [[ ! -e $original ]] || native "$original" || skip 'unexpected backup file'
+        ln -T --backup=numbered -- "$target" "$original" || skip 'could not preserve Plex Transcoder'
+    fi
+    mv -fT -- "$temp" "$target" || skip 'could not install the wrapper'
+    printf '[plex-n100] ready\n'
+    exit 0
+fi
+
+stock() {
+    exec -a "$target" "$original" "$@"
+}
+
+args=("$@")
+input=-1
+encoder=-1
+keyframes=-1
+filter=-1
+height=''
+format=''
+segment=''
+scale='(^|\]|,|;)scale_vaapi=w=[0-9]+:h=(720|1080|1440|2160)(:|\[|,|;|$)'
+for ((i = 0; i < $#; i++)); do
+    value=${args[i+1]:-}
+    case ${args[i]} in
+        -i)
+            (( input == -1 )) || stock "$@"
+            input=$i ;;
+        -filter_complex)
+            if [[ $value =~ $scale ]]; then
+                [[ -z $height ]] || stock "$@"
+                height=${BASH_REMATCH[2]}
+            fi ;;
+        -codec:0)
+            (( input >= 0 )) || continue
+            [[ $value == hevc_vaapi && $encoder == -1 ]] || stock "$@"
+            encoder=$((i+2)) ;;
+        -codec|-codec:v*|-vcodec|-c|-c:0|-c:v*)
+            (( input < 0 )) || stock "$@" ;;
+        -force_key_frames:0)
+            (( keyframes == -1 )) || stock "$@"
+            keyframes=$((i+2)) ;;
+        -bsf:0)
+            [[ $filter == -1 && $value == dovi_rpu=strip=1 ]] || stock "$@"
+            filter=$((i+1)) ;;
+        -bf|-bf:*|-async_depth|-async_depth:*|-low_power|-low_power:*|-bsf|-bsf:v*|-vbsf)
+            stock "$@" ;;
+        -f)
+            (( input >= 0 )) || continue
+            [[ -z $format ]] || stock "$@"
+            format=$value ;;
+        -segment_format)
+            [[ -z $segment ]] || stock "$@"
+            segment=$value ;;
+    esac
+done
+
+[[ -n $height && ( $format:$segment == ssegment:mpegts || $format:$segment == segment:matroska ) ]] || stock "$@"
+(( encoder > input && input >= 0 && keyframes > encoder && keyframes < $# )) || stock "$@"
+(( filter == -1 || filter > encoder )) || stock "$@"
+
+if [[ $height != 720 ]]; then
+    extra=(-bf:0 0)
+    if [[ $segment == mpegts ]]; then
+        # An explicit decode timestamp one 90 kHz tick before playback keeps MPEG-TS players in sync.
+        timing='setts=time_base=1/90000:pts=round(PTS*TB*90000):dts=round(PTS*TB*90000)-1:duration=round(DURATION*TB*90000)'
+        if (( filter >= 0 )); then
+            args[filter]+=",$timing"
+        else
+            extra+=(-bsf:0 "$timing")
+        fi
+    fi
+    args=("${args[@]:0:keyframes}" "${extra[@]}" "${args[@]:keyframes}")
+fi
+exec -a "$target" "$original" "${args[@]:0:encoder}" -low_power:0 1 -async_depth:0 4 "${args[@]:encoder}"
